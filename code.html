@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chicken and Pig - Task Submission</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: url("banner.png") center center / cover no-repeat fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.90);
+    padding: 30px 24px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+h1 {
+    text-align: center;
+    color: #245b36;
+    font-size: 27px;
+    margin-top: 0;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 28px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+}
+
+textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    resize: vertical;
+    font-family: Arial, sans-serif;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #287943;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+.status {
+    margin-top: 20px;
+    padding: 13px;
+    border-radius: 8px;
+    background: #f1f5f2;
+    color: #245b36;
+    text-align: center;
+}
+
+.footer {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+#finishedOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.finishedMessage {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    color: #245b36;
+    max-width: 350px;
+    width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>CHICKEN AND PIG</h1>
+
+<p class="subtitle">Worker Task Submission</p>
+
+<div id="countdownBox" style="
+text-align:center;
+margin-bottom:20px;
+color:red;
+font-weight:bold;
+">
+TIME REMAINING
+<div id="countdown" style="font-size:30px;">02:00</div>
+</div>
+
+<form id="taskForm">
+
+<label for="task">Enter Your Task</label>
+
+<input
+type="text"
+id="task"
+placeholder="Enter your task number"
+inputmode="numeric"
+pattern="[0-9]+"
+oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+required
+style="width:100%; min-height:50px; padding:14px; margin-bottom:20px; border:1px solid #ccc; border-radius:8px; font-size:16px;"
+>
+
+<button type="submit" id="submitButton">
+SUBMIT TASK
+</button>
+
+</form>
+
+<div class="status" id="status">
+Connecting to your worker record...
+</div>
+
+<button id="finishButton" style="display:none;margin-top:15px;">
+FINISH
+</button>
+
+<div class="footer">
+Chicken and Pig Worker Management System
+</div>
+
+</div>
+
+<div id="finishedOverlay">
+<div class="finishedMessage">
+<h2>Congratulations!</h2>
+<p>Your task has been approved successfully.</p>
+<p>Thank you for your work.</p>
+</div>
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://voagswyvbvihwsnxbkfo.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_4VSfHh4GzxsRpxTkFmgb1A_nHr7danx";
+
+const workerId = localStorage.getItem(
+"currentChickenPigWorker"
+);
+
+const headers = {
+"apikey": SUPABASE_KEY,
+"Authorization": "Bearer " + SUPABASE_KEY,
+"Content-Type": "application/json"
+};
+
+const form = document.getElementById("taskForm");
+const taskBox = document.getElementById("task");
+const submitButton = document.getElementById("submitButton");
+const statusBox = document.getElementById("status");
+const finishButton = document.getElementById("finishButton");
+const countdownDisplay = document.getElementById("countdown");
+
+let worker = null;
+let timeLeft = 120;
+let timer = null;
+let polling = null;
+let expired = false;
+
+async function loadWorker() {
+
+if (!workerId) {
+throw new Error("Worker ID not found. Please register again.");
+}
+
+const response = await fetch(
+SUPABASE_URL +
+"/rest/v1/workers?select=*&id=eq." +
+encodeURIComponent(workerId),
+{
+headers: headers
+}
+);
+
+if (!response.ok) {
+throw new Error(await response.text());
+}
+
+const records = await response.json();
+
+if (!records.length) {
+throw new Error("Worker record not found.");
+}
+
+worker = records[0];
+
+showStatus();
+}
+
+function showStatus() {
+
+if (!worker) return;
+
+if (worker.status === "Pending") {
+
+form.style.display = "none";
+finishButton.style.display = "none";
+
+statusBox.textContent =
+"Your task is being reviewed. Please wait.";
+
+stopTimer();
+
+} else if (worker.status === "Approved") {
+
+form.style.display = "none";
+finishButton.style.display = "block";
+
+statusBox.textContent =
+"Congratulations! Your task has been approved.";
+
+stopTimer();
+
+} else {
+
+form.style.display = "block";
+finishButton.style.display = "none";
+
+if (worker.status === "Rejected") {
+statusBox.textContent =
+"Your previous task was rejected. Please submit a new task.";
+} else {
+statusBox.textContent =
+"You may now submit your task.";
+}
+
+taskBox.disabled = expired;
+submitButton.disabled = expired;
+
+if (expired) {
+statusBox.textContent =
+"Time has expired. Task submission is closed.";
+}
+
+}
+}
+
+form.addEventListener("submit", async function(event) {
+
+event.preventDefault();
+
+const task = taskBox.value.trim();
+
+if (!task) {
+alert("Please enter your task.");
+return;
+}
+
+if (expired) {
+alert("Time has expired.");
+return;
+}
+
+submitButton.disabled = true;
+taskBox.disabled = true;
+submitButton.textContent = "SUBMITTING...";
+
+try {
+
+const response = await fetch(
+SUPABASE_URL +
+"/rest/v1/workers?id=eq." +
+encodeURIComponent(workerId),
+{
+method: "PATCH",
+headers: {
+...headers,
+"Prefer": "return=representation"
+},
+body: JSON.stringify({
+task: task,
+status: "Pending"
+})
+}
+);
+
+if (!response.ok) {
+throw new Error(await response.text());
+}
+
+const updated = await response.json();
+
+if (!updated.length) {
+throw new Error("No worker record was updated.");
+}
+
+worker = updated[0];
+
+showStatus();
+
+} catch(error) {
+
+console.error(error);
+
+statusBox.textContent =
+"Task submission failed. Please try again.";
+
+taskBox.disabled = false;
+submitButton.disabled = false;
+submitButton.textContent = "SUBMIT TASK";
+
+}
+
+});
+
+function startTimer() {
+
+timer = setInterval(function() {
+
+if (!worker ||
+worker.status === "Pending" ||
+worker.status === "Approved" ||
+worker.status === "Rejected") {
+return;
+}
+
+let minutes = Math.floor(timeLeft / 60);
+let seconds = timeLeft % 60;
+
+countdownDisplay.textContent =
+String(minutes).padStart(2, "0") + ":" +
+String(seconds).padStart(2, "0");
+
+if (timeLeft <= 0) {
+
+stopTimer();
+
+expired = true;
+
+taskBox.disabled = true;
+submitButton.disabled = true;
+
+countdownDisplay.textContent = "TIME EXPIRED";
+
+statusBox.textContent =
+"Time has expired. Task submission is closed.";
+
+return;
+}
+
+timeLeft--;
+
+}, 1000);
+
+}
+
+function stopTimer() {
+if (timer) {
+clearInterval(timer);
+timer = null;
+}
+}
+
+async function checkAdminDecision() {
+
+try {
+
+const response = await fetch(
+SUPABASE_URL +
+"/rest/v1/workers?select=*&id=eq." +
+encodeURIComponent(workerId),
+{
+headers: headers
+}
+);
+
+if (!response.ok) return;
+
+const records = await response.json();
+
+if (!records.length) return;
+
+worker = records[0];
+
+showStatus();
+
+} catch(error) {
+console.error("Status check failed:", error);
+}
+
+}
+
+finishButton.addEventListener("click", function() {
+
+document.getElementById("finishedOverlay").style.display = "flex";
+
+});
+
+async function initialize() {
+
+try {
+
+await loadWorker();
+
+startTimer();
+
+polling = setInterval(checkAdminDecision, 5000);
+
+} catch(error) {
+
+console.error(error);
+
+form.style.display = "none";
+
+statusBox.textContent =
+error.message;
+
+}
+
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
