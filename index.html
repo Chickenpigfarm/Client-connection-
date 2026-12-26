@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="CHICKEN AND PIG">
+<meta property="og:description" content="Chicken and Pig Worker Registration">
+<meta property="og:image" content="https://YOUR-VERCEL-DOMAIN.vercel.app/banner.png">
+
+<title>Chicken and Pig - Worker Registration</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    width: 100%;
+    padding: 24px 16px;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background-color: #102c25;
+    background-image:
+        linear-gradient(
+            145deg,
+            rgba(8, 35, 28, 0.88),
+            rgba(13, 48, 57, 0.82)
+        ),
+        url("banner.png");
+
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 34px 28px;
+
+    background: rgba(255, 255, 255, 0.96);
+
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 20px;
+
+    box-shadow: 0 18px 50px rgba(0,0,0,0.30);
+
+    margin: auto;
+}
+
+.brand {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.brand h1 {
+    color: #174c32;
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin: 0 0 10px;
+}
+
+.brand-line {
+    width: 55px;
+    height: 4px;
+    border-radius: 10px;
+    background: #198448;
+    margin: auto;
+}
+
+.subtitle {
+    text-align: center;
+    color: #59665f;
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0 0 27px;
+}
+
+.field {
+    margin-bottom: 19px;
+}
+
+label {
+    display: block;
+    color: #263d31;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+input {
+    display: block;
+    width: 100%;
+    height: 57px;
+
+    padding: 0 16px;
+
+    border: 1px solid #d4ded7;
+    border-radius: 10px;
+
+    background: #f8faf9;
+    color: #25352c;
+
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    border-color: #198448;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(25,132,72,0.12);
+}
+
+input::placeholder {
+    color: #98a39c;
+}
+
+button {
+    display: block;
+    width: 100%;
+    height: 58px;
+
+    margin-top: 9px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(135deg, #168047, #08632f);
+    color: white;
+
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+    box-shadow: 0 5px 13px rgba(15,104,51,0.22);
+
+    transition: transform 0.15s, opacity 0.15s;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+.spinner {
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+
+    border: 3px solid rgba(255,255,255,0.35);
+    border-top-color: white;
+
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+
+    vertical-align: middle;
+    margin-right: 9px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#message {
+    text-align: center;
+    color: #176537;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-top: 17px;
+}
+
+.footer {
+    text-align: center;
+    color: #78867e;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 25px;
+    padding-top: 17px;
+    border-top: 1px solid #e8eee9;
+}
+
+/* MOBILE DESIGN */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 18px 14px;
+        background-attachment: scroll;
+    }
+
+    .container {
+        max-width: 460px;
+        padding: 30px 22px;
+        border-radius: 17px;
+    }
+
+    .brand h1 {
+        font-size: 26px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+    }
+
+    input {
+        height: 56px;
+        font-size: 16px;
+    }
+
+    button {
+        height: 57px;
+        font-size: 16px;
+    }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 360px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 25px 17px;
+    }
+
+    .brand h1 {
+        font-size: 23px;
+    }
+
+    .subtitle {
+        font-size: 12px;
+    }
+}
+
+/* SHORT SCREENS */
+
+@media (max-height: 650px) {
+
+    body {
+        align-items: flex-start;
+    }
+
+    .container {
+        margin-top: 12px;
+        margin-bottom: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">
+        <h1>CHICKEN AND PIG</h1>
+        <div class="brand-line"></div>
+    </div>
+
+    <p class="subtitle">
+        Worker Registration for the farmers of chicken and pigs.
+        Please enter your name or organisation nickname and submit
+        your task within the specified time.
+        We grow and expand this farm together.
+        Thank you.
+    </p>
+
+    <form id="registrationForm">
+
+        <div class="field">
+            <label for="name">Worker Name</label>
+            <input
+                type="text"
+                id="name"
+                placeholder="Enter your name"
+                autocomplete="name"
+                required
+            >
+        </div>
+
+        <div class="field">
+            <label for="age">Worker Age</label>
+            <input
+                type="text"
+                id="age"
+                placeholder="Enter your age"
+                inputmode="numeric"
+                pattern="[0-9]+"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                required
+            >
+        </div>
+
+        <button type="submit" id="submitButton">
+            CONTINUE
+        </button>
+
+        <p id="message"></p>
+
+    </form>
+
+    <div class="footer">
+        Chicken and Pig Worker Management System
+    </div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL =
+"https://voagswyvbvihwsnxbkfo.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_4VSfHh4GzxsRpxTkFmgb1A_nHr7danx";
+
+document.getElementById("registrationForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("name")
+        .value.trim();
+
+    const age = document.getElementById("age")
+        .value.trim();
+
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+    if (!name || !age) {
+        message.textContent =
+        "Please enter your name and age.";
+        return;
+    }
+
+    button.disabled = true;
+
+    button.innerHTML =
+    '<span class="spinner"></span> Please wait...';
+
+    message.textContent = "";
+
+    const workerId = crypto.randomUUID();
+
+    const worker = {
+        id: workerId,
+        name: name,
+        age: age,
+        task: "",
+        status: "Waiting for task"
+    };
+
+    try {
+
+        const response = await fetch(
+            SUPABASE_URL + "/rest/v1/workers",
+            {
+                method: "POST",
+
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + SUPABASE_KEY,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+
+                body: JSON.stringify(worker)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        localStorage.setItem(
+            "currentChickenPigWorker",
+            workerId
+        );
+
+        button.innerHTML =
+        '<span class="spinner"></span> Please wait...';
+
+        message.textContent =
+        "Your registration was successful.";
+
+        setTimeout(function() {
+            window.location.href = "code.html";
+        }, 1500);
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent =
+        "Registration failed. Please try again.";
+
+        button.disabled = false;
+        button.textContent = "CONTINUE";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
